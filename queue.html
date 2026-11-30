@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คิวเปิด PO · Awesome Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F7;font-family:Prompt,system-ui,sans-serif;color:#1A1A1A;font-size:14px}
+.app{max-width:1500px;margin:0 auto;padding:22px 26px 60px}
+.ah{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ah h1{font-size:22px;font-weight:600;color:#12233A;margin:0;display:inline}.ah .who{font-size:13.5px;color:#6B7280;margin-left:12px}
+.tabs button{border:0;font:inherit;cursor:pointer;padding:7px 16px;border-radius:999px;margin-left:6px;font-size:13.5px;color:#4B5563;background:#E9ECF0}
+.tabs button.on{background:#12233A;color:#fff}.tabs b{background:#F5A623;color:#12233A;border-radius:999px;padding:0 7px;margin-left:6px;font-size:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;gap:14px;margin:18px 0}
+.stats>div{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 0 0 1px #E2E5EA}.stats span{font-size:13px;color:#6B7280;display:block}
+.stats b{font-size:26px;font-weight:600;color:#12233A}.stats small{font-size:14px;color:#6B7280;font-weight:400}
+.pb{height:6px;background:#E3E7EC;border-radius:3px;margin-top:4px}.pb div{height:6px;background:#2E9E5B;border-radius:3px;max-width:100%}
+.card{background:#fff;border-radius:14px;box-shadow:0 0 0 1px #E2E5EA;padding:16px 18px}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tools input[type=search],.tools select{border:1px solid #D5DAE1;border-radius:9px;padding:8px 12px;font:inherit;font-size:13.5px;background:#fff}
+.tools input[type=search]{width:300px}.sp{flex:1}
+.btn{border:1px solid #D5DAE1;background:#fff;color:#12233A;border-radius:9px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.pri{background:#12233A;color:#fff;border-color:#12233A}.btn.ok{background:#2E9E5B;color:#fff;border-color:#2E9E5B}.btn.bad{color:#B4532A;border-color:#E8C4B4}
+a.btn{text-decoration:none;display:inline-block}.btn:disabled{opacity:.4;cursor:default}.btn.sm{padding:5px 12px;font-size:13px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:600;color:#6B7280;font-size:12.5px;padding:9px 10px;border-bottom:2px solid #E3E7EC;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #EEF1F4;vertical-align:middle}td small{color:#8A93A0;font-size:12px;display:block}
+.c{text-align:center}.r{text-align:right}
+.st{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.st.open{background:#FFF0CC;color:#8A5A00}.st.draft,.st.rejected{background:#FBE3DA;color:#B4532A}.st.made{background:#DCEFFA;color:#1B6E9E}
+.st.pending{background:#EEE7FB;color:#5B3FA8}.st.approved{background:#DDF2E5;color:#1F7A43}.st.returned{background:#FBE3DA;color:#B4532A}
+.tag{font-size:11.5px;color:#8A5A00;background:#FFF6D6;border-radius:6px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.back{color:#B4532A;font-size:12px;display:block;margin-top:2px}
+.empty{text-align:center;color:#8A93A0;padding:40px 0}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#12233A;color:#fff;border-radius:10px;padding:10px 18px;font-size:14px;max-width:90vw;z-index:30}
+.ov{position:fixed;inset:0;background:rgba(18,35,58,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.dlg{background:#fff;border-radius:14px;padding:20px 22px;width:560px;max-width:100%;max-height:92vh;overflow:auto}
+.dlg h2{font-size:18px;font-weight:600;color:#12233A;margin:0 0 4px}.dlg p{color:#4B5563;margin:0 0 12px;font-size:13.5px}
+.dlg label{font-size:12.5px;color:#6B7280;display:block;margin:10px 0 3px}
+.dlg input,.dlg select,.dlg textarea{width:100%;border:1px solid #D5DAE1;border-radius:9px;padding:8px 11px;font:inherit;font-size:14px}
+.dlg textarea{min-height:170px;line-height:1.5;background:#F7F8FA}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.it{display:grid;grid-template-columns:1fr 90px 90px 34px;gap:6px;margin-bottom:6px}.it button{border:0;background:#F1F3F6;border-radius:8px;cursor:pointer;font-size:16px}
+.err{color:#B4532A;font-size:13px;margin-top:8px;min-height:18px}.need{background:#FFF4F0;border:1px solid #F0C9BA;color:#B4532A;border-radius:9px;padding:8px 12px;font-size:13.5px}
+#load{padding:80px 0;text-align:center;color:#6B7280}
+.demo{background:#F5A623;color:#12233A;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:600;margin-left:10px}
+@media(max-width:820px){.app{padding:14px 12px 60px}.stats{grid-template-columns:1fr 1fr}.tools input[type=search]{width:100%}
+ table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:8px solid #F4F5F7;padding:8px 0}td{border:0;padding:3px 6px}.c,.r{text-align:left}.tabs{width:100%}.tabs button{margin:0 6px 6px 0}}
+</style>
+</head>
+<body>
+<div id="load">กำลังเข้าสู่ระบบ…</div>
+<div class="app hidden" id="app">
+  <div class="ah">
+    <div><h1>คิวเปิด PO</h1><span class="who" id="who"></span><span class="demo hidden" id="demo">โหมดทดลอง</span></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="card">
+    <div class="tools" id="tools"></div>
+    <div id="view"></div>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+<div id="ov" class="ov hidden"><div class="dlg" id="dlg"></div></div>
+
+<script>
+// GAS_URL = ลิงก์ Web app (/exec) ของ Apps Script — ใช้ค่าเดียวกับ index.html
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxxx6GiOcMxg3ALNiiX0fmoe5-2ukUfMh2XxpVVFetDHDX_4u739vWiq5QcCZLBgqLYyg/exec';
+const DEMO = /[?&]demo=1/.test(location.search) || typeof liff === 'undefined';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const money = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const ST = { draft: 'ข้อมูลไม่ครบ', open: 'รอเปิด PO', made: 'เปิด PO แล้ว', pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ', returned: 'ให้แก้ไข' };
+let D = null, tab = 'queue', sel = new Set(), q = '', fSt = '', fBy = '', Q = new URLSearchParams(location.search);
+
+function toast(t, ms) { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), ms || 3500); }
+function when(s) { if (!s) return ''; const d = new Date(s.replace(' ', 'T')), t = new Date(); const hm = s.slice(11, 16);
+  return d.toDateString() === t.toDateString() ? hm : d.getDate() + '/' + (d.getMonth() + 1) + ' ' + hm; }
+function isToday(s) { return !!s && new Date(s.replace(' ', 'T')).toDateString() === new Date().toDateString(); }
+
+async function api(body) {
+  if (DEMO) return demoApi(body);
+  body.action = 'web'; body.idToken = liff.getIDToken();
+  try { body.accessToken = liff.getAccessToken(); } catch (e) {}
+  const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const r = await res.json();
+  if (r && r.auth) { ls.set('po_relogin', String(Date.now())); liff.logout(); liff.login({ redirectUri: location.href }); }
+  return r;
+}
+async function start() {
+  try {
+    if (DEMO) $('demo').classList.remove('hidden');
+    else {
+      let id = ls.get('po_liff');
+      if (!id) { const r = await (await fetch(GAS_URL + '?cfg=1')).json(); if (!r.liffId) throw new Error('ยังไม่ได้ตั้ง LIFF_ID'); id = r.liffId; ls.set('po_liff', id); }
+      await liff.init({ liffId: id });
+      if (!liff.isLoggedIn()) return liff.login({ redirectUri: location.href });
+      const tok = liff.getDecodedIDToken();
+      if (!liff.isInClient() && (!tok || tok.exp * 1000 < Date.now() + 10 * 60000) && Date.now() - Number(ls.get('po_relogin') || 0) > 120000) {
+        ls.set('po_relogin', String(Date.now())); liff.logout(); return liff.login({ redirectUri: location.href }); }
+      Q = new URLSearchParams(location.search);
+    }
+    await load(true);
+  } catch (e) { $('load').textContent = 'เปิดหน้าไม่ได้: ' + (e.message || e); }
+}
+async function load(first) {
+  const r = await api({ op: 'list' });
+  if (!r.ok) { $('load').classList.remove('hidden'); $('app').classList.add('hidden');
+    $('load').innerHTML = esc(r.error || 'โหลดข้อมูลไม่ได้') + (r.register ? '<br><br><a class="btn pri" href="' + esc(r.register) + '">ลงทะเบียน</a>' : ''); return; }
+  D = r; $('load').classList.add('hidden'); $('app').classList.remove('hidden');
+  if (first) { if (Q.get('tab') === 'approve' && D.me.approver) tab = 'approve'; else if (!D.me.buyer && D.me.approver && D.approvals.length) tab = 'approve'; }
+  sel = new Set([...sel].filter(id => D.prs.some(p => p.id === id) || D.approvals.some(a => a.po + '|' + a.batch === id)));
+  render();
+  if (first && Q.get('fix')) { const p = D.prs.find(x => x.id === Q.get('fix')); if (p && p.st === 'draft') openFix(p.id); else if (p) toast(p.id + ' เข้าคิวแล้ว'); }
+}
+
+function render() {
+  $('who').textContent = D.me.name + (D.me.buyer ? ' · จัดซื้อ' : D.me.approver ? ' · ผู้อนุมัติ' : '');
+  const P = D.prs, n = s => P.filter(p => p.st === s).length;
+  const tabs = [['queue', D.me.buyer ? 'คิวงาน' : 'คำขอของฉัน', 0], ['track', 'ติดตามอนุมัติ', 0]];
+  if (D.me.approver) tabs.push(['approve', 'รออนุมัติของฉัน', D.approvals.length]);
+  tabs.push(['bot', 'ข้อความบอท', 0]);
+  $('tabs').innerHTML = tabs.map(t => '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>').join('');
+  const pct = Math.min(100, D.bot.messages / D.bot.quota * 100);
+  $('stats').innerHTML = '<div><span>รอเปิด PO</span><b>' + n('open') + '</b></div><div><span>ข้อมูลไม่ครบ</span><b>' + n('draft') + '</b></div>' +
+    '<div><span>เปิดแล้ว ยังไม่แจ้ง</span><b>' + P.filter(p => p.st === 'made' && !p.notified).length + '</b></div>' +
+    '<div><span>ข้อความบอทเดือนนี้</span><b>' + D.bot.messages.toLocaleString() + ' <small>/ ' + D.bot.quota.toLocaleString() + '</small></b><div class="pb"><div style="width:' + Math.max(pct, 1) + '%"></div></div></div>';
+  ({ queue: vQueue, track: vTrack, approve: vApprove, bot: vBot })[tab]();
+}
+function go(t) { tab = t; sel.clear(); q = ''; fSt = ''; fBy = ''; render(); }
+function hit(p) { const s = (p.id + ' ' + p.by + ' ' + p.supplier + ' ' + p.project + ' ' + p.job + ' ' + p.qt + ' ' + p.po).toLowerCase(); return (!q || s.indexOf(q.toLowerCase()) >= 0) && (!fSt || p.st === fSt) && (!fBy || p.by === fBy); }
+function filters(states) {
+  const who = [...new Set(D.prs.map(p => p.by))];
+  return '<input type="search" placeholder="ค้นหา ผู้ขาย · JOB NO · เลข PO" value="' + esc(q) + '" oninput="q=this.value;renderBody()">' +
+    '<select onchange="fSt=this.value;renderBody()"><option value="">สถานะ: ทั้งหมด</option>' + states.map(s => '<option value="' + s + '"' + (fSt === s ? ' selected' : '') + '>' + ST[s] + '</option>').join('') + '</select>' +
+    (D.me.buyer ? '<select onchange="fBy=this.value;renderBody()"><option value="">ผู้ขอ: ทั้งหมด</option>' + who.map(w => '<option' + (fBy === w ? ' selected' : '') + '>' + esc(w) + '</option>').join('') + '</select>' : '');
+}
+let renderBody = () => {};
+function tick(id, on) { on ? sel.add(id) : sel.delete(id); bulk(); }
+function picked(st, extra) { return D.prs.filter(p => sel.has(p.id) && p.st === st && (!extra || extra(p))); }
+
+/* ---------- คิวงาน ---------- */
+function vQueue() {
+  $('tools').innerHTML = filters(['draft', 'open', 'made']) + '<span class="sp"></span><span id="bulk"></span>';
+  renderBody = () => {
+    const rows = D.prs.filter(p => ['draft', 'open', 'made'].indexOf(p.st) >= 0).filter(hit);
+    $('view').innerHTML = rows.length ? '<table><thead><tr>' + (D.me.buyer ? '<th><input type="checkbox" onchange="all(this.checked)"></th>' : '') +
+      '<th>คำขอ</th><th>ผู้ขอ</th><th>ผู้ขาย</th><th>Project · JOB NO</th><th>เลขอ้างอิง</th><th class="c">รายการ</th><th>สถานะ</th><th>เลข PO</th><th></th></tr></thead><tbody>' +
+      rows.map(p => '<tr>' + (D.me.buyer ? '<td><input type="checkbox" ' + (p.st === 'draft' ? 'disabled' : '') + (sel.has(p.id) ? ' checked' : '') + ' onchange="tick(\'' + p.id + '\',this.checked)"></td>' : '') +
+        '<td><b>' + p.id + '</b><small>' + when(p.at) + '</small></td><td>' + esc(p.by) + '</td><td>' + esc(p.supplier || 'รอจัดซื้อระบุ') + '</td>' +
+        '<td>' + esc(p.project) + (p.job ? ' · ' + esc(p.job) : '') + '</td><td>' + esc(p.qt || '–') + '</td><td class="c">' + p.n + '</td>' +
+        '<td><span class="st ' + p.st + '">' + ST[p.st] + '</span>' + (p.st === 'made' && !p.notified ? '<span class="tag">ยังไม่แจ้ง</span>' : '') +
+          (p.need ? '<span class="back">' + esc(p.need) + '</span>' : '') + (p.back ? '<span class="back">' + esc(p.back) + '</span>' : '') + '</td>' +
+        '<td><b>' + esc(p.po || '–') + '</b></td><td class="r">' + act(p) + '</td></tr>').join('') + '</tbody></table>'
+      : '<div class="empty">ไม่มีคำขอในคิว</div>';
+    bulk();
+  };
+  renderBody();
+}
+function act(p) {
+  if (p.st === 'draft') return (p.mine || D.me.buyer) ? '<button class="btn sm" onclick="openFix(\'' + p.id + '\')">เติมข้อมูลที่ขาด</button>' : '';
+  if (p.st === 'open') return D.me.buyer ? '<button class="btn sm pri" onclick="doOpen([\'' + p.id + '\'])">เปิด PO</button>' : (p.mine ? '<button class="btn sm bad" onclick="doCancel(\'' + p.id + '\')">ยกเลิก</button>' : '');
+  return p.link ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(p.link) + '">เปิดใน FlowAccount</a>' : '';
+}
+function all(on) { D.prs.filter(p => (p.st === 'open' || p.st === 'made') && hit(p)).forEach(p => on ? sel.add(p.id) : sel.delete(p.id)); renderBody(); }
+function bulk() {
+  if (tab !== 'queue' || !D.me.buyer) return;
+  const o = picked('open').length, m = picked('made').length;
+  $('bulk').innerHTML = '<button class="btn" ' + (m ? '' : 'disabled') + ' onclick="doRound()">แจ้งรอบ (' + m + ')</button> ' +
+    '<button class="btn" ' + (m ? '' : 'disabled') + ' onclick="askDlg()">ส่งขออนุมัติ (' + m + ')</button> ' +
+    '<button class="btn pri" ' + (o ? '' : 'disabled') + ' onclick="doOpen()">เปิด PO ที่เลือก (' + o + ')</button>';
+}
+async function busy(fn) { document.body.style.cursor = 'progress'; try { return await fn(); } catch (e) { toast('ทำรายการไม่สำเร็จ: ' + (e.message || e)); } finally { document.body.style.cursor = ''; } }
+async function doOpen(ids) {
+  ids = ids || picked('open').map(p => p.id); if (!ids.length) return;
+  toast('กำลังเปิด PO ' + ids.length + ' ใบใน FlowAccount…', 20000);
+  const r = await busy(() => api({ op: 'open', ids: ids, submitId: newId() })); if (!r) return;
+  if (!r.ok) return toast(r.error);
+  const bad = r.results.filter(x => !x.ok);
+  toast(bad.length ? 'เปิดได้ ' + (r.results.length - bad.length) + ' ใบ · ไม่สำเร็จ: ' + bad.map(x => x.id + ' ' + x.msg).join(' · ') : 'เปิด PO แล้ว ' + r.results.length + ' ใบ', bad.length ? 9000 : 3500);
+  ids.forEach(id => sel.delete(id)); r.results.filter(x => x.ok).forEach(x => sel.add(x.id)); await load();
+}
+async function doCancel(id) { if (!confirm('ยกเลิกคำขอ ' + id + ' ?')) return; const r = await busy(() => api({ op: 'cancel', id: id, submitId: newId() })); if (r) { toast(r.ok ? 'ยกเลิกแล้ว' : r.error); await load(); } }
+
+/* ---------- ส่งข้อความเข้ากลุ่มในชื่อผู้ใช้เอง ---------- */
+function shareDlg(title, hint, text, after) {
+  dlg('<h2>' + title + '</h2><p>' + hint + '</p><textarea id="shTxt">' + esc(text) + '</textarea><div class="err" id="shErr"></div>' +
+    '<div class="acts"><button class="btn" onclick="closeDlg()">ยังไม่ส่ง</button><button class="btn" id="shCopy">คัดลอกข้อความ</button><button class="btn pri" id="shGo">ส่งเข้ากลุ่มไลน์</button></div>');
+  const done = async how => { closeDlg(); toast(how); if (after) await after(); await load(); };
+  $('shCopy').onclick = async () => { try { await navigator.clipboard.writeText($('shTxt').value); } catch (e) { $('shTxt').select(); document.execCommand('copy'); } done('คัดลอกแล้ว วางในกลุ่มไลน์ได้เลย'); };
+  $('shGo').onclick = async () => {
+    if (DEMO) return done('(ทดลอง) ส่งเข้ากลุ่มแล้ว');
+    try {
+      if (!liff.isApiAvailable('shareTargetPicker')) return ($('shErr').textContent = 'เครื่องนี้เปิดหน้าต่างเลือกกลุ่มของ LINE ไม่ได้ กด "คัดลอกข้อความ" แล้ววางในกลุ่มแทน');
+      const r = await liff.shareTargetPicker([{ type: 'text', text: $('shTxt').value }], { isMultiple: false });
+      if (r) done('ส่งเข้ากลุ่มแล้ว'); else $('shErr').textContent = 'ยังไม่ได้ส่ง (ปิดหน้าต่างเลือกกลุ่ม)';
+    } catch (e) { $('shErr').textContent = 'ส่งไม่ได้: ' + (e.message || e) + ' · กด "คัดลอกข้อความ" แทนได้'; }
+  };
+}
+async function doRound() {
+  const ids = picked('made').map(p => p.id); if (!ids.length) return;
+  const r = await busy(() => api({ op: 'round', ids: ids })); if (!r) return; if (!r.ok) return toast(r.error);
+  shareDlg('แจ้งเปิด PO ' + r.count + ' ใบ', 'ข้อความนี้จะส่งเข้ากลุ่มในชื่อคุณเอง ไม่นับเป็นข้อความบอท แก้ถ้อยคำก่อนส่งได้', r.text,
+    async () => { await api({ op: 'round', ids: ids, done: true }); ids.forEach(id => sel.delete(id)); });
+}
+function askDlg() {
+  const rows = picked('made'); if (!rows.length) return;
+  if (rows.length > 8) return toast('ส่งขออนุมัติได้ครั้งละไม่เกิน 8 ใบ');
+  dlg('<h2>ส่งขออนุมัติ ' + rows.length + ' ใบ</h2><p>ระบบดึงผู้ขาย รายการ และยอดล่าสุดจาก FlowAccount ใบที่ยังไม่ใส่ผู้ขายหรือราคาจะส่งไม่ได้</p>' +
+    '<div style="font-size:13.5px;line-height:1.7">' + rows.map(p => '• ' + esc(p.po) + ' · ' + esc(p.supplier || 'รอจัดซื้อระบุ') + ' · ' + esc(p.by)).join('<br>') + '</div>' +
+    '<label>ผู้อนุมัติ</label><select id="akWho">' + D.approvers.map(a => '<option>' + esc(a) + '</option>').join('') + '</select>' +
+    '<label>หมายเหตุถึงผู้อนุมัติ (ไม่บังคับ)</label><input id="akNote" maxlength="200"><div class="err" id="akErr"></div>' +
+    '<div class="acts"><button class="btn" onclick="closeDlg()">ยกเลิก</button><button class="btn pri" id="akGo">ส่งขออนุมัติ</button></div>');
+  $('akGo').onclick = async () => {
+    $('akGo').disabled = true; $('akErr').textContent = 'กำลังดึงข้อมูลจาก FlowAccount…';
+    const who = $('akWho').value, r = await busy(() => api({ op: 'ask', ids: rows.map(p => p.id), approver: who, note: $('akNote').value, submitId: newId() }));
+    if (!r || !r.ok) { $('akGo').disabled = false; return ($('akErr').textContent = (r && r.error) || 'ส่งไม่สำเร็จ'); }
+    rows.forEach(p => sel.delete(p.id));
+    shareDlg('ส่งขออนุมัติแล้ว ' + r.count + ' ใบ', 'ผู้อนุมัติเห็นรายการบนหน้าเว็บแล้ว ส่งข้อความนี้เข้ากลุ่มเพื่อแจ้ง ' + esc(who) + ' (ส่งในชื่อคุณเอง)', r.text);
+    await load();
+  };
+}
+
+/* ---------- เติมข้อมูลที่ขาด ---------- */
+function openFix(id) {
+  const p = D.prs.find(x => x.id === id); if (!p) return;
+  const row = it => '<div class="it"><input placeholder="ชื่อของ" value="' + esc(it.name) + '"><input placeholder="จำนวน" inputmode="decimal" value="' + esc(it.qty) + '"><input placeholder="หน่วย" value="' + esc(it.unit) + '"><button onclick="this.parentNode.remove()" aria-label="ลบรายการ">×</button></div>';
+  dlg('<h2>เติมข้อมูลที่ขาด · ' + p.id + '</h2><div class="need">' + esc(p.need || 'ข้อมูลไม่ครบ') + '</div>' +
+    '<label>ผู้ขาย</label><input id="fxSup" value="' + esc(p.supplier) + '"><label>Project</label><input id="fxPrj" value="' + esc(p.project === '(ไม่ระบุโปรเจ็ค)' ? '' : p.project) + '">' +
+    '<label>JOB NO</label><input id="fxJob" value="' + esc(p.job) + '"><label>เลขที่อ้างอิง (QT หรือ PO) · ยังไม่มีให้พิมพ์ "ยังไม่มี"</label><input id="fxQt" value="' + esc(p.qt) + '">' +
+    '<label>รายการของ</label><div id="fxItems">' + (p.items.length ? p.items : [{ name: '', qty: '', unit: '' }]).map(row).join('') + '</div>' +
+    '<button class="btn sm" id="fxAdd">+ เพิ่มรายการ</button><div class="err" id="fxErr"></div>' +
+    '<div class="acts"><button class="btn bad" id="fxDel">ยกเลิกคำขอนี้</button><span class="sp"></span><button class="btn" onclick="closeDlg()">ปิด</button><button class="btn pri" id="fxGo">ส่งเข้าคิว</button></div>');
+  $('fxAdd').onclick = () => $('fxItems').insertAdjacentHTML('beforeend', row({ name: '', qty: '', unit: '' }));
+  $('fxDel').onclick = () => { closeDlg(); doCancel(id); };
+  $('fxGo').onclick = async () => {
+    const items = [...$('fxItems').children].map(d => { const i = d.querySelectorAll('input'); return { name: i[0].value.trim(), qty: i[1].value.trim().replace(/,/g, ''), unit: i[2].value.trim() }; }).filter(it => it.name);
+    $('fxGo').disabled = true;
+    const r = await busy(() => api({ op: 'fix', id: id, supplier: $('fxSup').value, project: $('fxPrj').value, job: $('fxJob').value, qt: $('fxQt').value, items: items, submitId: newId() }));
+    if (!r || !r.ok) { $('fxGo').disabled = false; return ($('fxErr').textContent = (r && r.error) || 'ส่งไม่สำเร็จ'); }
+    closeDlg(); toast(id + ' เข้าคิวแล้ว'); await load();
+  };
+}
+
+/* ---------- ติดตามอนุมัติ ---------- */
+function vTrack() {
+  $('tools').innerHTML = filters(['pending', 'approved', 'returned', 'rejected']);
+  renderBody = () => {
+    const rows = D.prs.filter(p => ['pending', 'approved', 'rejected', 'returned'].indexOf(p.st) >= 0).filter(hit);
+    $('view').innerHTML = rows.length ? '<table><thead><tr><th>เลข PO</th><th>ผู้ขอ</th><th>ผู้ขาย</th><th>Project · JOB NO</th><th class="r">ยอด (บาท)</th><th>ผู้อนุมัติ</th><th>สถานะ</th><th></th></tr></thead><tbody>' +
+      rows.map(p => '<tr><td><b>' + esc(p.po) + '</b><small>' + p.id + '</small></td><td>' + esc(p.by) + '</td><td>' + esc(p.supplier) + '</td><td>' + esc(p.project) + (p.job ? ' · ' + esc(p.job) : '') + '</td>' +
+        '<td class="r">' + (p.total === '' ? '–' : money(p.total)) + '</td><td>' + esc(p.approver || '–') + '</td><td><span class="st ' + p.st + '">' + ST[p.st] + '</span>' + (p.decided ? '<small>' + when(p.decided) + '</small>' : '') + '</td>' +
+        '<td class="r">' + (p.link ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(p.link) + '">เปิดใน FlowAccount</a>' : '') + '</td></tr>').join('') + '</tbody></table>'
+      : '<div class="empty">ยังไม่มีใบที่ส่งขออนุมัติ</div>';
+  };
+  renderBody();
+}
+
+/* ---------- รออนุมัติของฉัน ---------- */
+function vApprove() {
+  const A = D.approvals, key = a => a.po + '|' + a.batch, pick = () => A.filter(a => sel.has(key(a)));
+  $('tools').innerHTML = '<span>รออนุมัติ ' + A.length + ' ใบ · รวม ฿' + money(A.reduce((t, a) => t + a.total, 0)) + '</span><span class="sp"></span><span id="abulk"></span>';
+  const ab = () => { const n = pick().length; $('abulk').innerHTML = '<button class="btn ok" ' + (n ? '' : 'disabled') + ' onclick="decide(\'approve\')">อนุมัติที่เลือก (' + n + ')</button>'; };
+  window.atick = (k, on) => { on ? sel.add(k) : sel.delete(k); ab(); };
+  window.aall = on => { A.forEach(a => on ? sel.add(key(a)) : sel.delete(key(a))); vApprove(); };
+  $('view').innerHTML = A.length ? '<table><thead><tr><th><input type="checkbox" onchange="aall(this.checked)"></th><th>เลข PO</th><th>ผู้ขาย</th><th>Project · รายละเอียด</th><th>รายการ</th><th class="r">ยอด (บาท)</th><th>ผู้ขอ · ผู้ส่ง</th><th></th></tr></thead><tbody>' +
+    A.map(a => '<tr><td><input type="checkbox" ' + (sel.has(key(a)) ? 'checked' : '') + ' onchange="atick(\'' + key(a) + '\',this.checked)"></td><td><b>' + esc(a.po) + '</b><small>' + when(a.at) + '</small></td><td>' + esc(a.supplier) + '</td>' +
+      '<td>' + esc(a.project) + '<small>' + esc(a.detail) + '</small></td><td>' + esc(a.items) + '</td><td class="r"><b>' + money(a.total) + '</b></td><td>' + esc(a.by) + '<small>ส่งโดย ' + esc(a.from) + '</small></td>' +
+      '<td class="r" style="white-space:nowrap">' + (a.link ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(a.link) + '">ดูเอกสาร</a> ' : '') +
+      '<button class="btn sm bad" onclick="decide(\'reject\',\'' + key(a) + '\')">ไม่อนุมัติ</button> <button class="btn sm" onclick="decide(\'return\',\'' + key(a) + '\')">ให้แก้ไข</button> <button class="btn sm ok" onclick="decide(\'approve\',\'' + key(a) + '\')">อนุมัติ</button></td></tr>').join('') + '</tbody></table>'
+    : '<div class="empty">ไม่มีใบรออนุมัติ</div>';
+  ab();
+}
+function decide(act, one) {
+  const items = (one ? [one] : [...sel]).map(k => ({ po: k.split('|')[0], batch: k.split('|')[1] })); if (!items.length) return;
+  const send = async note => { const r = await busy(() => api({ op: 'decide', act: act, items: items, note: note || '', submitId: newId() })); if (!r) return; if (!r.ok) return toast(r.error);
+    const bad = r.results.filter(x => !x.ok); toast(bad.length ? bad.map(x => x.po + ': ' + x.msg).join(' · ') : ({ approve: 'อนุมัติแล้ว ', reject: 'ไม่อนุมัติ ', 'return': 'ส่งกลับให้แก้ไข ' })[act] + items.length + ' ใบ', bad.length ? 9000 : 3500);
+    sel.clear(); closeDlg(); await load(); };
+  if (act === 'approve') return send();
+  dlg('<h2>' + (act === 'reject' ? 'ไม่อนุมัติ ' : 'ให้แก้ไข ') + esc(items[0].po) + '</h2><p>เหตุผลนี้จะแสดงให้จัดซื้อเห็นบนหน้าเว็บ (ไม่มีข้อความในไลน์)</p><label>เหตุผล</label><input id="dcWhy" maxlength="200"><div class="err" id="dcErr"></div>' +
+    '<div class="acts"><button class="btn" onclick="closeDlg()">ยกเลิก</button><button class="btn pri" id="dcGo">ยืนยัน</button></div>');
+  $('dcGo').onclick = () => { const w = $('dcWhy').value.trim(); if (!w) return ($('dcErr').textContent = 'ใส่เหตุผลสั้น ๆ'); send(w); };
+}
+
+/* ---------- ข้อความบอท ---------- */
+function vBot() {
+  $('tools').innerHTML = '<span>ข้อความที่บอทตอบในไลน์ เดือน ' + esc(D.bot.month) + '</span>';
+  $('view').innerHTML = '<table><thead><tr><th>ประเภท</th><th class="r">จำนวนครั้งที่ตอบ</th><th class="r">จำนวนข้อความ / การ์ด</th></tr></thead><tbody>' +
+    (D.bot.rows.length ? D.bot.rows.map(r => '<tr><td>' + esc(r.kind) + '</td><td class="r">' + r.replies.toLocaleString() + '</td><td class="r">' + r.messages.toLocaleString() + '</td></tr>').join('') : '<tr><td colspan="3" class="empty">เดือนนี้บอทยังไม่ได้ตอบ</td></tr>') +
+    '<tr><td><b>รวม</b></td><td class="r"><b>' + D.bot.replies.toLocaleString() + '</b></td><td class="r"><b>' + D.bot.messages.toLocaleString() + '</b></td></tr></tbody></table>' +
+    '<p style="color:#6B7280;font-size:13px;margin:14px 2px 0">โควตาฟรีของ LINE ตั้งแต่ 1 ก.พ. 2570 คือ ' + D.bot.quota.toLocaleString() + ' ข้อความต่อเดือน · ข้อความที่จัดซื้อส่งจากหน้านี้ในชื่อตัวเองไม่ถูกนับ · เทียบตัวเลขนี้กับสถิติใน LINE OA Manager เพื่อดูว่า LINE นับต่อครั้งหรือต่อข้อความ</p>';
+}
+
+function dlg(html) { $('dlg').innerHTML = html; $('ov').classList.remove('hidden'); }
+function closeDlg() { $('ov').classList.add('hidden'); }
+
+/* ---------- โหมดทดลอง (?demo=1) ---------- */
+const now = new Date(), dd = (h, m, back) => { const d = new Date(now - (back || 0) * 864e5); d.setHours(h, m); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+const DM = { role: (new URLSearchParams(location.search)).get('as') || 'buyer', seq: 5,
+  prs: [
+   { id: 'PR-0031', at: dd(14, 42), by: 'มุก', supplier: 'บจก. ทีเชิ้ต ปริ้น สโตร์', project: 'line@Bkk Run', job: 'TSH112026011', qt: 'QT202611200007', n: 3, st: 'open' },
+   { id: 'PR-0030', at: dd(14, 20), by: 'พี่แพรว', supplier: 'ร้าน Top', project: 'งาน Uniform A', job: 'TSH112026010', qt: 'PO-CUS-8841', n: 6, st: 'open' },
+   { id: 'PR-0029', at: dd(13, 55), by: 'โฮม', supplier: '', project: 'line@Kietks', job: 'TSH112026004', qt: 'QT202611020004', n: 2, st: 'open' },
+   { id: 'PR-0028', at: dd(11, 8), by: 'มุก', supplier: 'บจก. โสพัฒน์ อินเตอร์เทรด', project: 'line@Bkk Run', job: 'TSH112026009', qt: '', n: 1, st: 'draft', need: 'ขาด: เลข QT หรือ PO', items: [{ name: 'ผ้า cotton สีดำ', qty: 20, unit: 'kg' }] },
+   { id: 'PR-0027', at: dd(10, 31), by: 'โฮม', supplier: 'บจก. แอล.เจมิไน เท็กซ์ไทล์', project: 'line@Kietks', job: 'TSH112026004', qt: 'QT202611020004', n: 4, st: 'made', po: 'PO202611300002', link: 'https://share.flowaccount.com/demo' },
+   { id: 'PR-0026', at: dd(9, 47), by: 'โฮม', supplier: 'ร้าน Sayi', project: 'line@Kietks', job: 'TSH112026004', qt: 'QT202611020004', n: 4, st: 'made', po: 'PO202611300001', link: 'https://share.flowaccount.com/demo', notified: dd(10, 5) },
+   { id: 'PR-0025', at: dd(15, 10, 1), by: 'พี่แพรว', supplier: 'บจก. ฟันนี่ เวย์', project: 'COGS|ค่าผ้าไทย', job: 'TSH112026008', qt: 'QT202611190003', n: 2, st: 'made', po: 'PO202611290004', link: 'https://share.flowaccount.com/demo', notified: dd(16, 0, 1), back: 'ให้แก้ไข โดย มุก · ราคาไม่ตรงใบเสนอราคา' },
+   { id: 'PR-0024', at: dd(11, 2, 1), by: 'โฮม', supplier: 'บจก. ว.วร', project: 'line@Kietks', job: 'TSH112026003', qt: 'QT202611180002', n: 3, st: 'pending', po: 'PO202611290002', approver: 'มุก', total: 19283.22, link: 'https://share.flowaccount.com/demo', notified: dd(12, 0, 1) },
+   { id: 'PR-0023', at: dd(9, 30, 1), by: 'มุก', supplier: 'บจก. แกมม่า อินดัสตรี้ส์', project: 'COGS|ค่าอุปกรณ์', job: 'TSH112026002', qt: 'QT202611170001', n: 1, st: 'approved', po: 'PO202611290001', approver: 'วิ้งค์', total: 3424, decided: dd(14, 15, 1), link: 'https://share.flowaccount.com/demo', notified: dd(12, 0, 1) }],
+  approvals: [
+   { po: 'PO202611290002', batch: 'B-0102', pr: 'PR-0024', by: 'โฮม', from: 'ทราย-จัดซื้อ', supplier: 'บจก. ว.วร', project: 'COGS|ค่าผ้าไทย', detail: 'Project : line@Kietks JOB NO : TSH112026003', total: 19283.22, items: 'ผ้า cotton 20s 3 สี', link: 'https://share.flowaccount.com/demo', at: dd(11, 40, 1) },
+   { po: 'PO202611290003', batch: 'B-0102', pr: 'PR-0022', by: 'พี่แพรว', from: 'ทราย-จัดซื้อ', supplier: 'ร้าน Sayi', project: 'COGS|ค่าผ้าจีน', detail: 'Project : line@Kietks JOB NO : TSH112026004', total: 2000.9, items: 'ผ้า 9101 / 225 gsm 4 รายการ', link: 'https://share.flowaccount.com/demo', at: dd(11, 40, 1) }],
+  bot: { month: String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear(), rows: [{ kind: 'ทวงข้อมูลไม่ครบ', replies: 96, messages: 96 }, { kind: 'เมนู / คำสั่ง / การ์ด', replies: 12, messages: 21 }], replies: 108, messages: 117, quota: 25000 } };
+async function demoApi(b) {
+  await new Promise(r => setTimeout(r, 250));
+  const P = DM.prs, buyer = DM.role === 'buyer', me = { buyer: 'ทราย-จัดซื้อ', approver: 'มุก', requester: 'โฮม' }[DM.role] || 'ทราย-จัดซื้อ';
+  if (b.op === 'list') return { ok: true, me: { name: me, buyer: buyer, approver: DM.role === 'approver' }, approvers: ['มุก', 'วิ้งค์', 'แพรว'], bot: DM.bot, approvals: DM.role === 'approver' ? DM.approvals : [],
+    prs: P.filter(p => buyer || p.by === me).map(p => Object.assign({ mine: p.by === me, owner: 'ทราย-จัดซื้อ', items: [], need: '', po: '', link: '', notified: '', back: '', approver: '', total: '', decided: '' }, p)) };
+  if (b.op === 'open') return { ok: true, results: b.ids.map(id => { const p = P.find(x => x.id === id); p.st = 'made'; p.po = 'PO' + dd(0, 0).slice(0, 10).replace(/-/g, '') + String(++DM.seq).padStart(4, '0'); p.link = 'https://share.flowaccount.com/demo'; return { id: id, ok: true, po: p.po }; }) };
+  if (b.op === 'round') { const rows = P.filter(p => b.ids.indexOf(p.id) >= 0); if (b.done) { rows.forEach(p => p.notified = dd(now.getHours(), now.getMinutes())); return { ok: true }; }
+    const by = {}; rows.forEach(p => (by[p.by] = by[p.by] || []).push(p));
+    return { ok: true, count: rows.length, text: 'แจ้งเปิด PO แล้ว ' + rows.length + ' ใบ · รอบ ' + now.getDate() + '/' + (now.getMonth() + 1) + ' ' + dd(now.getHours(), now.getMinutes()).slice(11) + '\n' + Object.keys(by).map(n => '▸ ' + n + '\n' + by[n].map(p => '   ' + p.po + ' · ' + (p.supplier || '-') + ' · ' + p.job).join('\n')).join('\n') + '\nดูรายละเอียด: https://liff.line.me/xxxx/queue.html' }; }
+  if (b.op === 'ask') { const rows = P.filter(p => b.ids.indexOf(p.id) >= 0); const no = rows.find(p => !p.supplier); if (no) return { ok: false, error: no.po + ': ยังไม่ได้เลือกผู้ขายใน FlowAccount' };
+    rows.forEach(p => { p.st = 'pending'; p.approver = b.approver; p.total = 2000.9; p.back = ''; });
+    return { ok: true, count: rows.length, text: 'ขออนุมัติ PO ' + rows.length + ' ใบ · รวม ฿' + money(2000.9 * rows.length) + '\nถึง ' + b.approver + '\n' + rows.map(p => '• ' + p.po + ' · ' + p.supplier + ' · ฿2,000.90').join('\n') + '\nกดอนุมัติที่: https://liff.line.me/xxxx/queue.html?tab=approve' }; }
+  if (b.op === 'fix') { const p = P.find(x => x.id === b.id); if (!b.job || !b.qt || !b.items.length) return { ok: false, error: 'ยังขาด: ' + [!b.job && 'JOB NO', !b.qt && 'เลข QT หรือ PO', !b.items.length && 'รายการของพร้อมจำนวน'].filter(Boolean).join(' · ') };
+    Object.assign(p, { st: 'open', need: '', supplier: b.supplier, project: b.project, job: b.job, qt: b.qt, n: b.items.length, items: b.items }); return { ok: true, id: p.id }; }
+  if (b.op === 'cancel') { DM.prs = P.filter(p => p.id !== b.id); return { ok: true }; }
+  if (b.op === 'decide') { DM.approvals = DM.approvals.filter(a => !b.items.some(i => i.po === a.po)); return { ok: true, results: b.items.map(i => ({ po: i.po, ok: true, msg: '' })) }; }
+  return { ok: false, error: 'unknown' };
+}
+start();
+</script>
+</body>
+</html>
