@@ -35,6 +35,8 @@ td{padding:10px;border-bottom:1px solid #EEF1F4;vertical-align:middle}td small{c
 .tag{font-size:11.5px;color:#8A5A00;background:#FFF6D6;border-radius:6px;padding:1px 7px;margin-left:6px;white-space:nowrap}
 .back{color:#B4532A;font-size:12px;display:block;margin-top:2px}
 .empty{text-align:center;color:#8A93A0;padding:40px 0}
+.alert{background:#FFF4F0;border:1px solid #F0C9BA;color:#B4532A;border-radius:12px;padding:12px 16px;margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14.5px}.alert b{font-weight:600}
+.tag.warn{color:#B4532A;background:#FBE3DA}
 .hidden{display:none!important}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#12233A;color:#fff;border-radius:10px;padding:10px 18px;font-size:14px;max-width:90vw;z-index:30}
 .ov{position:fixed;inset:0;background:rgba(18,35,58,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
@@ -59,6 +61,7 @@ td{padding:10px;border-bottom:1px solid #EEF1F4;vertical-align:middle}td small{c
     <div><h1>คิวเปิด PO</h1><span class="who" id="who"></span><span class="demo hidden" id="demo">โหมดทดลอง</span></div>
     <div class="tabs" id="tabs"></div>
   </div>
+  <div id="alert"></div>
   <div class="stats" id="stats"></div>
   <div class="card">
     <div class="tools" id="tools"></div>
@@ -82,7 +85,7 @@ let D = null, tab = 'queue', sel = new Set(), q = '', fSt = '', fBy = '', Q = ne
 
 function toast(t, ms) { const e = $('toast'); e.textContent = t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('hidden'), ms || 3500); }
 function when(s) { if (!s) return ''; const d = new Date(s.replace(' ', 'T')), t = new Date(); const hm = s.slice(11, 16);
-  return d.toDateString() === t.toDateString() ? hm : d.getDate() + '/' + (d.getMonth() + 1) + ' ' + hm; }
+  return d.getDate() + '/' + (d.getMonth() + 1) + (d.getFullYear() !== t.getFullYear() ? '/' + String(d.getFullYear()).slice(2) : '') + ' ' + hm; }
 function isToday(s) { return !!s && new Date(s.replace(' ', 'T')).toDateString() === new Date().toDateString(); }
 
 async function api(body) {
@@ -124,10 +127,14 @@ async function load(first) {
 function render() {
   $('who').textContent = D.me.name + (D.me.buyer ? ' · จัดซื้อ' : D.me.approver ? ' · ผู้อนุมัติ' : '');
   const P = D.prs, n = s => P.filter(p => p.st === s).length;
-  const tabs = [['queue', D.me.buyer ? 'คิวงาน' : 'คำขอของฉัน', 0], ['track', 'ติดตามอนุมัติ', 0]];
-  if (D.me.approver) tabs.push(['approve', 'รออนุมัติของฉัน', D.approvals.length]);
+  const tabs = [['queue', D.me.buyer ? 'คิวงาน' : 'คำขอของฉัน', 0]];
+  if (D.feat.approval) tabs.push(['track', 'ติดตามอนุมัติ', 0]);
+  if (D.feat.approval && D.me.approver) tabs.push(['approve', 'รออนุมัติของฉัน', D.approvals.length]);
+  if (!tabs.some(t => t[0] === tab) && tab !== 'bot') tab = 'queue';
   tabs.push(['bot', 'ข้อความบอท', 0]);
   $('tabs').innerHTML = tabs.map(t => '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="go(\'' + t[0] + '\')">' + t[1] + (t[2] ? '<b>' + t[2] + '</b>' : '') + '</button>').join('');
+  const mineBad = P.filter(p => p.mine && p.st === 'draft');
+  $('alert').innerHTML = mineBad.length ? '<div class="alert"><span><b>คุณมี ' + mineBad.length + ' คำขอที่ข้อมูลไม่ครบ ยังเปิด PO ไม่ได้</b> · ' + mineBad.map(p => p.id + ' ' + esc(p.need)).join(' · ') + '</span><span class="sp"></span><button class="btn sm pri" onclick="openFix(\'' + mineBad[0].id + '\')">เติมข้อมูลที่ขาด</button></div>' : '';
   const pct = Math.min(100, D.bot.messages / D.bot.quota * 100);
   $('stats').innerHTML = '<div><span>รอเปิด PO</span><b>' + n('open') + '</b></div><div><span>ข้อมูลไม่ครบ</span><b>' + n('draft') + '</b></div>' +
     '<div><span>เปิดแล้ว ยังไม่แจ้ง</span><b>' + P.filter(p => p.st === 'made' && !p.notified).length + '</b></div>' +
@@ -156,7 +163,7 @@ function vQueue() {
       rows.map(p => '<tr>' + (D.me.buyer ? '<td><input type="checkbox" ' + (p.st === 'draft' ? 'disabled' : '') + (sel.has(p.id) ? ' checked' : '') + ' onchange="tick(\'' + p.id + '\',this.checked)"></td>' : '') +
         '<td><b>' + p.id + '</b><small>' + when(p.at) + '</small></td><td>' + esc(p.by) + '</td><td>' + esc(p.supplier || 'รอจัดซื้อระบุ') + '</td>' +
         '<td>' + esc(p.project) + (p.job ? ' · ' + esc(p.job) : '') + '</td><td>' + esc(p.qt || '–') + '</td><td class="c">' + p.n + '</td>' +
-        '<td><span class="st ' + p.st + '">' + ST[p.st] + '</span>' + (p.st === 'made' && !p.notified ? '<span class="tag">ยังไม่แจ้ง</span>' : '') +
+        '<td><span class="st ' + p.st + '">' + ST[p.st] + '</span>' + (p.st === 'made' && !p.notified ? '<span class="tag">ยังไม่แจ้ง</span>' : '') + (p.warn ? '<span class="tag warn">' + esc(p.warn) + '</span>' : '') +
           (p.need ? '<span class="back">' + esc(p.need) + '</span>' : '') + (p.back ? '<span class="back">' + esc(p.back) + '</span>' : '') + '</td>' +
         '<td><b>' + esc(p.po || '–') + '</b></td><td class="r">' + act(p) + '</td></tr>').join('') + '</tbody></table>'
       : '<div class="empty">ไม่มีคำขอในคิว</div>';
@@ -173,8 +180,8 @@ function all(on) { D.prs.filter(p => (p.st === 'open' || p.st === 'made') && hit
 function bulk() {
   if (tab !== 'queue' || !D.me.buyer) return;
   const o = picked('open').length, m = picked('made').length;
-  $('bulk').innerHTML = '<button class="btn" ' + (m ? '' : 'disabled') + ' onclick="doRound()">แจ้งรอบ (' + m + ')</button> ' +
-    '<button class="btn" ' + (m ? '' : 'disabled') + ' onclick="askDlg()">ส่งขออนุมัติ (' + m + ')</button> ' +
+  $('bulk').innerHTML = '<button class="btn" ' + (m ? '' : 'disabled') + ' onclick="doRound()">สร้างข้อความ (' + m + ')</button> ' +
+    (D.feat.approval ? '<button class="btn" ' + (m ? '' : 'disabled') + ' onclick="askDlg()">ส่งขออนุมัติ (' + m + ')</button> ' : '') +
     '<button class="btn pri" ' + (o ? '' : 'disabled') + ' onclick="doOpen()">เปิด PO ที่เลือก (' + o + ')</button>';
 }
 async function busy(fn) { document.body.style.cursor = 'progress'; try { return await fn(); } catch (e) { toast('ทำรายการไม่สำเร็จ: ' + (e.message || e)); } finally { document.body.style.cursor = ''; } }
@@ -206,9 +213,25 @@ function shareDlg(title, hint, text, after) {
 }
 async function doRound() {
   const ids = picked('made').map(p => p.id); if (!ids.length) return;
-  const r = await busy(() => api({ op: 'round', ids: ids })); if (!r) return; if (!r.ok) return toast(r.error);
-  shareDlg('แจ้งเปิด PO ' + r.count + ' ใบ', 'ข้อความนี้จะส่งเข้ากลุ่มในชื่อคุณเอง ไม่นับเป็นข้อความบอท แก้ถ้อยคำก่อนส่งได้', r.text,
-    async () => { await api({ op: 'round', ids: ids, done: true }); ids.forEach(id => sel.delete(id)); });
+  dlg('<h2>สร้างข้อความ ' + ids.length + ' ใบ</h2><p>เลือกแบบข้อความ แก้ถ้อยคำได้ แล้วกดคัดลอกไปวางในกลุ่มไลน์</p>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>แบบข้อความ</label><select id="rdKind"><option value="opened">แจ้งเปิด PO แล้ว</option><option value="ask">ขออนุมัติ PO</option></select></div>' +
+    '<div id="rdWhoBox" class="hidden"><label>ถึง (ผู้อนุมัติ)</label><select id="rdWho"><option value="">ไม่ระบุ</option>' + D.approvers.map(a => '<option>' + esc(a) + '</option>').join('') + '</select></div></div>' +
+    '<label>ข้อความ</label><textarea id="shTxt"></textarea><div class="err" id="shErr"></div>' +
+    '<div class="acts"><button class="btn" onclick="closeDlg()">ปิด</button>' + (D.feat.share ? '<button class="btn" id="shGo">ส่งเข้ากลุ่มไลน์</button>' : '') + '<button class="btn pri" id="shCopy">คัดลอกข้อความ</button></div>');
+  const fill = async () => { const k = $('rdKind').value; $('rdWhoBox').classList.toggle('hidden', k !== 'ask');
+    const r = await busy(() => api({ op: 'round', ids: ids, kind: k, approver: $('rdWho').value })); if (!r) return; if (!r.ok) return ($('shErr').textContent = r.error); $('shErr').textContent = ''; $('shTxt').value = r.text; };
+  const done = async how => { const opened = $('rdKind').value === 'opened'; closeDlg(); toast(how);
+    if (opened) { await api({ op: 'round', ids: ids, done: true }); ids.forEach(id => sel.delete(id)); } await load(); };
+  $('rdKind').onchange = fill; $('rdWho').onchange = fill; await fill();
+  $('shCopy').onclick = async () => { try { await navigator.clipboard.writeText($('shTxt').value); } catch (e) { $('shTxt').select(); document.execCommand('copy'); } done('คัดลอกแล้ว วางในกลุ่มไลน์ได้เลย'); };
+  if (D.feat.share) $('shGo').onclick = async () => {
+    if (DEMO) return done('(ทดลอง) ส่งเข้ากลุ่มแล้ว');
+    try {
+      if (!liff.isApiAvailable('shareTargetPicker')) return ($('shErr').textContent = 'เครื่องนี้เปิดหน้าต่างเลือกกลุ่มของ LINE ไม่ได้ กด "คัดลอกข้อความ" แทน');
+      const r = await liff.shareTargetPicker([{ type: 'text', text: $('shTxt').value }], { isMultiple: false });
+      if (r) done('ส่งเข้ากลุ่มแล้ว'); else $('shErr').textContent = 'ยังไม่ได้ส่ง (ปิดหน้าต่างเลือกกลุ่ม)';
+    } catch (e) { $('shErr').textContent = 'ส่งไม่ได้: ' + (e.message || e) + ' · กด "คัดลอกข้อความ" แทนได้'; }
+  };
 }
 function askDlg() {
   const rows = picked('made'); if (!rows.length) return;
@@ -235,7 +258,7 @@ function openFix(id) {
   dlg('<h2>เติมข้อมูลที่ขาด · ' + p.id + '</h2><div class="need">' + esc(p.need || 'ข้อมูลไม่ครบ') + '</div>' +
     '<label>ผู้ขาย</label><input id="fxSup" value="' + esc(p.supplier) + '"><label>Project</label><input id="fxPrj" value="' + esc(p.project === '(ไม่ระบุโปรเจ็ค)' ? '' : p.project) + '">' +
     '<label>JOB NO</label><input id="fxJob" value="' + esc(p.job) + '"><label>เลขที่อ้างอิง (QT หรือ PO) · ยังไม่มีให้พิมพ์ "ยังไม่มี"</label><input id="fxQt" value="' + esc(p.qt) + '">' +
-    '<label>รายการของ</label><div id="fxItems">' + (p.items.length ? p.items : [{ name: '', qty: '', unit: '' }]).map(row).join('') + '</div>' +
+    '<label>รายการของ' + (p.warn ? ' · <span style="color:#B4532A">' + esc(p.warn) + ' ถ้าเป็นผ้า ระบุสีหรือรหัสสีในชื่อของด้วย</span>' : '') + '</label><div id="fxItems">' + (p.items.length ? p.items : [{ name: '', qty: '', unit: '' }]).map(row).join('') + '</div>' +
     '<button class="btn sm" id="fxAdd">+ เพิ่มรายการ</button><div class="err" id="fxErr"></div>' +
     '<div class="acts"><button class="btn bad" id="fxDel">ยกเลิกคำขอนี้</button><span class="sp"></span><button class="btn" onclick="closeDlg()">ปิด</button><button class="btn pri" id="fxGo">ส่งเข้าคิว</button></div>');
   $('fxAdd').onclick = () => $('fxItems').insertAdjacentHTML('beforeend', row({ name: '', qty: '', unit: '' }));
@@ -307,7 +330,7 @@ const DM = { role: (new URLSearchParams(location.search)).get('as') || 'buyer', 
   prs: [
    { id: 'PR-0031', at: dd(14, 42), by: 'มุก', supplier: 'บจก. ทีเชิ้ต ปริ้น สโตร์', project: 'line@Bkk Run', job: 'TSH112026011', qt: 'QT202611200007', n: 3, st: 'open' },
    { id: 'PR-0030', at: dd(14, 20), by: 'พี่แพรว', supplier: 'ร้าน Top', project: 'งาน Uniform A', job: 'TSH112026010', qt: 'PO-CUS-8841', n: 6, st: 'open' },
-   { id: 'PR-0029', at: dd(13, 55), by: 'โฮม', supplier: '', project: 'line@Kietks', job: 'TSH112026004', qt: 'QT202611020004', n: 2, st: 'open' },
+   { id: 'PR-0029', at: dd(13, 55), by: 'โฮม', supplier: '', project: 'line@Kietks', job: 'TSH112026004', qt: 'QT202611020004', n: 2, st: 'open', warn: 'ไม่ระบุสี 1 รายการ' },
    { id: 'PR-0028', at: dd(11, 8), by: 'มุก', supplier: 'บจก. โสพัฒน์ อินเตอร์เทรด', project: 'line@Bkk Run', job: 'TSH112026009', qt: '', n: 1, st: 'draft', need: 'ขาด: เลข QT หรือ PO', items: [{ name: 'ผ้า cotton สีดำ', qty: 20, unit: 'kg' }] },
    { id: 'PR-0027', at: dd(10, 31), by: 'โฮม', supplier: 'บจก. แอล.เจมิไน เท็กซ์ไทล์', project: 'line@Kietks', job: 'TSH112026004', qt: 'QT202611020004', n: 4, st: 'made', po: 'PO202611300002', link: 'https://share.flowaccount.com/demo' },
    { id: 'PR-0026', at: dd(9, 47), by: 'โฮม', supplier: 'ร้าน Sayi', project: 'line@Kietks', job: 'TSH112026004', qt: 'QT202611020004', n: 4, st: 'made', po: 'PO202611300001', link: 'https://share.flowaccount.com/demo', notified: dd(10, 5) },
@@ -320,16 +343,18 @@ const DM = { role: (new URLSearchParams(location.search)).get('as') || 'buyer', 
   bot: { month: String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear(), rows: [{ kind: 'ทวงข้อมูลไม่ครบ', replies: 96, messages: 96 }, { kind: 'เมนู / คำสั่ง / การ์ด', replies: 12, messages: 21 }], replies: 108, messages: 117, quota: 25000 } };
 async function demoApi(b) {
   await new Promise(r => setTimeout(r, 250));
-  const P = DM.prs, buyer = DM.role === 'buyer', me = { buyer: 'ทราย-จัดซื้อ', approver: 'มุก', requester: 'โฮม' }[DM.role] || 'ทราย-จัดซื้อ';
-  if (b.op === 'list') return { ok: true, me: { name: me, buyer: buyer, approver: DM.role === 'approver' }, approvers: ['มุก', 'วิ้งค์', 'แพรว'], bot: DM.bot, approvals: DM.role === 'approver' ? DM.approvals : [],
-    prs: P.filter(p => buyer || p.by === me).map(p => Object.assign({ mine: p.by === me, owner: 'ทราย-จัดซื้อ', items: [], need: '', po: '', link: '', notified: '', back: '', approver: '', total: '', decided: '' }, p)) };
+  const P = DM.prs, buyer = DM.role === 'buyer', me = { buyer: 'ทราย-จัดซื้อ', approver: 'มุก', requester: 'มุก' }[DM.role] || 'ทราย-จัดซื้อ';
+  const FE = { approval: /[?&]approval=1/.test(location.search) || DM.role === 'approver', share: /[?&]share=1/.test(location.search) };
+  if (b.op === 'list') return { ok: true, feat: FE, me: { name: me, buyer: buyer, approver: DM.role === 'approver' }, approvers: ['มุก', 'วิ้งค์', 'แพรว'], bot: DM.bot, approvals: DM.role === 'approver' ? DM.approvals : [],
+    prs: P.filter(p => buyer || p.by === me).map(p => Object.assign({ mine: p.by === me, owner: 'ทราย-จัดซื้อ', items: [], need: '', warn: '', po: '', link: '', notified: '', back: '', approver: '', total: '', decided: '' }, p)) };
   if (b.op === 'open') return { ok: true, results: b.ids.map(id => { const p = P.find(x => x.id === id); p.st = 'made'; p.po = 'PO' + dd(0, 0).slice(0, 10).replace(/-/g, '') + String(++DM.seq).padStart(4, '0'); p.link = 'https://share.flowaccount.com/demo'; return { id: id, ok: true, po: p.po }; }) };
   if (b.op === 'round') { const rows = P.filter(p => b.ids.indexOf(p.id) >= 0); if (b.done) { rows.forEach(p => p.notified = dd(now.getHours(), now.getMinutes())); return { ok: true }; }
-    const by = {}; rows.forEach(p => (by[p.by] = by[p.by] || []).push(p));
-    return { ok: true, count: rows.length, text: 'แจ้งเปิด PO แล้ว ' + rows.length + ' ใบ · รอบ ' + now.getDate() + '/' + (now.getMonth() + 1) + ' ' + dd(now.getHours(), now.getMinutes()).slice(11) + '\n' + Object.keys(by).map(n => '▸ ' + n + '\n' + by[n].map(p => '   ' + p.po + ' · ' + (p.supplier || '-') + ' · ' + p.job).join('\n')).join('\n') + '\nดูรายละเอียด: https://liff.line.me/xxxx/queue.html' }; }
+    const by = {}; rows.forEach(p => (by[p.by] = by[p.by] || []).push(p)); const ln = p => [p.po, p.supplier || 'รอระบุผู้ขาย', p.project || '-', p.job || '-'].join(' | ');
+    return { ok: true, count: rows.length, text: b.kind === 'ask' ? 'ขออนุมัติ PO ' + rows.length + ' ใบ' + (b.approver ? '\nถึง ' + b.approver : '') + '\n' + rows.map(p => '• ' + ln(p)).join('\n')
+      : 'แจ้งเปิด PO แล้ว ' + rows.length + ' ใบ · รอบ ' + now.getDate() + '/' + (now.getMonth() + 1) + ' ' + dd(now.getHours(), now.getMinutes()).slice(11) + '\n' + Object.keys(by).map(n => '▸ ' + n + '\n' + by[n].map(p => '   ' + ln(p)).join('\n')).join('\n') }; }
   if (b.op === 'ask') { const rows = P.filter(p => b.ids.indexOf(p.id) >= 0); const no = rows.find(p => !p.supplier); if (no) return { ok: false, error: no.po + ': ยังไม่ได้เลือกผู้ขายใน FlowAccount' };
     rows.forEach(p => { p.st = 'pending'; p.approver = b.approver; p.total = 2000.9; p.back = ''; });
-    return { ok: true, count: rows.length, text: 'ขออนุมัติ PO ' + rows.length + ' ใบ · รวม ฿' + money(2000.9 * rows.length) + '\nถึง ' + b.approver + '\n' + rows.map(p => '• ' + p.po + ' · ' + p.supplier + ' · ฿2,000.90').join('\n') + '\nกดอนุมัติที่: https://liff.line.me/xxxx/queue.html?tab=approve' }; }
+    return { ok: true, count: rows.length, text: 'ขออนุมัติ PO ' + rows.length + ' ใบ\nถึง ' + b.approver + '\n' + rows.map(p => '• ' + [p.po, p.supplier, p.project || '-', p.job || '-'].join(' | ')).join('\n') + '\nกดอนุมัติที่: https://liff.line.me/xxxx/queue.html?tab=approve' }; }
   if (b.op === 'fix') { const p = P.find(x => x.id === b.id); if (!b.job || !b.qt || !b.items.length) return { ok: false, error: 'ยังขาด: ' + [!b.job && 'JOB NO', !b.qt && 'เลข QT หรือ PO', !b.items.length && 'รายการของพร้อมจำนวน'].filter(Boolean).join(' · ') };
     Object.assign(p, { st: 'open', need: '', supplier: b.supplier, project: b.project, job: b.job, qt: b.qt, n: b.items.length, items: b.items }); return { ok: true, id: p.id }; }
   if (b.op === 'cancel') { DM.prs = P.filter(p => p.id !== b.id); return { ok: true }; }
